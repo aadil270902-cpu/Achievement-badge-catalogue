@@ -1,0 +1,303 @@
+
+<style>
+.pg { padding: 1.5rem 0; }
+.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+.tabs { display:flex; gap:6px; margin-bottom:1.5rem; flex-wrap:wrap; }
+.tab { font-size:12px; padding:5px 14px; border-radius:20px; border:0.5px solid var(--color-border-secondary); background:transparent; color:var(--color-text-secondary); cursor:pointer; }
+.tab.on { background:var(--color-background-primary); color:var(--color-text-primary); border-color:var(--color-border-primary); font-weight:500; }
+.view { display:none; }
+.view.on { display:block; }
+
+.level-rail { display:flex; flex-direction:column; gap:0; }
+.lrow { display:grid; grid-template-columns:110px 1fr; gap:0; }
+.lrow + .lrow .lbadge { border-top:none; }
+.lbadge { border:0.5px solid var(--color-border-tertiary); border-radius:0; padding:14px 16px; background:var(--color-background-primary); }
+.lrow:first-child .lbadge { border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0; }
+.lrow:last-child .lbadge { border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg); }
+.lrow:first-child .lcontent { border-radius:0 var(--border-radius-lg) 0 0; }
+.lrow:last-child .lcontent { border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg); }
+.lrow:only-child .lbadge { border-radius:var(--border-radius-lg) 0 0 var(--border-radius-lg); }
+.lrow:only-child .lcontent { border-radius:0 var(--border-radius-lg) var(--border-radius-lg) 0; }
+.lbadge-num { font-size:11px; color:var(--color-text-tertiary); margin-bottom:2px; }
+.lbadge-name { font-size:13px; font-weight:500; color:var(--color-text-primary); }
+.lbadge-title { font-size:11px; margin-top:3px; }
+.lbadge-xp { font-size:11px; color:var(--color-text-tertiary); margin-top:4px; font-style:italic; }
+.lcontent { border:0.5px solid var(--color-border-tertiary); border-left:none; padding:14px 16px; background:var(--color-background-primary); }
+.lcontent + .lcontent { border-top:none; }
+.unlock-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.chip { font-size:10px; padding:2px 9px; border-radius:20px; }
+.chip-blue { background:#E6F1FB; color:#0C447C; }
+.chip-teal { background:#E1F5EE; color:#085041; }
+.chip-purple { background:#EEEDFE; color:#3C3489; }
+.chip-amber { background:#FAEEDA; color:#633806; }
+.chip-coral { background:#FAECE7; color:#712B13; }
+.chip-gray { background:#F1EFE8; color:#444441; }
+.ul-label { font-size:11px; color:var(--color-text-secondary); font-weight:500; margin-bottom:4px; }
+
+.xp-bar-wrap { margin-top:8px; }
+.xp-track { height:4px; background:var(--color-border-tertiary); border-radius:2px; overflow:hidden; }
+.xp-fill { height:100%; border-radius:2px; }
+
+.rule-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.rule-card { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:14px; }
+.rule-head { font-size:12px; font-weight:500; color:var(--color-text-primary); margin-bottom:6px; }
+.rule-body { font-size:11px; color:var(--color-text-secondary); line-height:1.6; }
+.rule-tag { display:inline-block; font-size:10px; padding:1px 7px; border-radius:10px; background:var(--color-background-secondary); color:var(--color-text-tertiary); margin-bottom:6px; }
+
+.unlock-table { width:100%; border-collapse:collapse; font-size:12px; }
+.unlock-table th { text-align:left; font-size:11px; font-weight:500; color:var(--color-text-secondary); padding:6px 10px; border-bottom:0.5px solid var(--color-border-tertiary); }
+.unlock-table td { padding:9px 10px; border-bottom:0.5px solid var(--color-border-tertiary); color:var(--color-text-primary); vertical-align:top; }
+.unlock-table tr:last-child td { border-bottom:none; }
+.unlock-table .trig { font-size:11px; color:var(--color-text-secondary); }
+
+.sim-wrap { background:var(--color-background-secondary); border-radius:var(--border-radius-lg); padding:1.25rem; }
+.sim-row { display:flex; align-items:center; gap:12px; margin-bottom:1rem; }
+.sim-label { font-size:13px; color:var(--color-text-secondary); width:120px; flex-shrink:0; }
+.sim-val { font-size:13px; font-weight:500; min-width:36px; text-align:right; color:var(--color-text-primary); }
+.sim-result { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:14px 16px; }
+.sim-level-name { font-size:18px; font-weight:500; color:var(--color-text-primary); }
+.sim-level-title { font-size:13px; color:var(--color-text-secondary); margin-top:2px; }
+.sim-xp-info { font-size:12px; color:var(--color-text-tertiary); margin-top:8px; }
+.sim-unlocks { margin-top:10px; }
+</style>
+
+<div class="pg">
+<h2 class="sr-only">Real estate analyst simulation — progression reward system with 7 levels, XP ranges, unlocks, and anti-grind rules</h2>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('levels',this)">Levels &amp; XP</button>
+  <button class="tab" onclick="sw('unlocks',this)">Unlock logic</button>
+  <button class="tab" onclick="sw('rules',this)">Design rules</button>
+  <button class="tab" onclick="sw('sim',this)">XP simulator</button>
+</div>
+
+<div class="view on" id="v-levels">
+  <div class="level-rail" id="level-rail"></div>
+</div>
+
+<div class="view" id="v-unlocks">
+  <table class="unlock-table">
+    <thead><tr><th style="width:120px">Level</th><th style="width:180px">Action</th><th>XP awarded</th><th>Anti-grind gate</th></tr></thead>
+    <tbody id="unlock-tbody"></tbody>
+  </table>
+</div>
+
+<div class="view" id="v-rules">
+  <div class="rule-grid" id="rule-grid"></div>
+</div>
+
+<div class="view" id="v-sim">
+  <div class="sim-wrap">
+    <div class="sim-row">
+      <span class="sim-label">Total XP</span>
+      <input type="range" min="0" max="10000" step="50" value="0" id="xp-slider" style="flex:1;" oninput="updateSim()">
+      <span class="sim-val" id="xp-out">0</span>
+    </div>
+    <div class="sim-row">
+      <span class="sim-label">Accuracy %</span>
+      <input type="range" min="0" max="100" step="1" value="50" id="acc-slider" style="flex:1;" oninput="updateSim()">
+      <span class="sim-val" id="acc-out">50%</span>
+    </div>
+    <div class="sim-result" id="sim-result"></div>
+  </div>
+  <p style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;">XP gains are multiplied by accuracy bracket. At 50% accuracy, XP rate is reduced. At 85%+, full XP. Below 60%, XP is halved.</p>
+</div>
+</div>
+
+<script>
+const LEVELS = [
+  {
+    n:1, name:'Trainee', title:'"Junior Analyst"',
+    xp:'0 – 500 XP', pct:5, color:'#F1EFE8', text:'#444441', bar:'#B4B2A9',
+    speed:'Fast (≈3–5 scenarios)',
+    features:['Basic inventory dashboard','Absorption rate calculator','Single-developer view'],
+    recognition:['Trainee badge','Profile label: Junior Analyst'],
+    tools:['Inventory health meter','5 starter datasets (residential)']
+  },
+  {
+    n:2, name:'Associate', title:'"Market Reader"',
+    xp:'501 – 1,500 XP', pct:15, color:'#E6F1FB', text:'#0C447C', bar:'#378ADD',
+    speed:'Fast (≈5–8 scenarios)',
+    features:['Multi-developer comparison (up to 3)','Trend line overlay on inventory charts'],
+    recognition:['Associate badge','Profile label: Market Reader'],
+    tools:['DSR calculator','12-month historical datasets','Stress signal checklist']
+  },
+  {
+    n:3, name:'Analyst', title:'"Stress Spotter"',
+    xp:'1,501 – 3,000 XP', pct:30, color:'#EAF3DE', text:'#27500A', bar:'#639922',
+    speed:'Moderate (≈10–15 scenarios)',
+    features:['Financial stress prediction module','Pipeline analysis view','Up to 5 developer comparisons'],
+    recognition:['Analyst badge','Profile label: Stress Spotter','Leaderboard visibility'],
+    tools:['Leverage ratio tool','Cash flow runway estimator','25 mixed-market datasets']
+  },
+  {
+    n:4, name:'Senior Analyst', title:'"Market Cycle Tracker"',
+    xp:'3,001 – 5,000 XP', pct:50, color:'#EEEDFE', text:'#3C3489', bar:'#7F77DD',
+    speed:'Moderate (≈20–30 scenarios)',
+    features:['Market cycle phase labeller','Incomplete-data scenario mode (30% missing inputs)','Scenario replay with alternate choices'],
+    recognition:['Senior Analyst badge','Profile label: Market Cycle Tracker','Analyst report export'],
+    tools:['Cycle phase classifier','Contraction-period dataset pack','Peer accuracy benchmarks']
+  },
+  {
+    n:5, name:'Lead Analyst', title:'"Risk Modeller"',
+    xp:'5,001 – 7,000 XP', pct:70, color:'#FAEEDA', text:'#633806', bar:'#BA7517',
+    speed:'Hard (≈40–60 scenarios)',
+    features:['Portfolio risk allocation mode','Custom scenario builder (4+ variables)','Blind prediction mode (outcomes hidden until locked)'],
+    recognition:['Lead Analyst badge','Profile label: Risk Modeller','Top-10 leaderboard slot eligible'],
+    tools:['Multi-developer portfolio simulator','40 expert-difficulty datasets','Accuracy trend graph (personal)']
+  },
+  {
+    n:6, name:'Principal', title:'"Contrarian Analyst"',
+    xp:'7,001 – 9,000 XP', pct:90, color:'#FAECE7', text:'#712B13', bar:'#D85A30',
+    speed:'Very Hard (≈60–80 scenarios)',
+    features:['Live market relay mode (real-time data updates)','Adversarial scenario packs (deliberately misleading signals)','Mentor mode: review junior predictions'],
+    recognition:['Principal badge','Profile label: Contrarian Analyst','Monthly ranking badge'],
+    tools:['Signal noise filter tool','Full 24-month simulation datasets','Cohort accuracy comparison']
+  },
+  {
+    n:7, name:'Chief Analyst', title:'"Market Authority"',
+    xp:'9,001+ XP', pct:100, color:'#F1EFE8', text:'#26215C', bar:'#534AB7',
+    speed:'Elite (ongoing)',
+    features:['All simulation modes unlocked','Scenario authorship (create scenarios for others)','Early access to new dataset packs'],
+    recognition:['Chief Analyst badge','Profile label: Market Authority','Hall of Fame listing','Permanent leaderboard pin'],
+    tools:['All tools unlocked','Custom dataset import','Prediction calibration report (full career stats)']
+  },
+];
+
+const UNLOCKS = [
+  {level:'All levels',action:'Correct absorption rate calculation',xp:'+10 XP per task',gate:'Max 5/day; must hit ≥80% accuracy'},
+  {level:'All levels',action:'Correct stress flag (confirmed by outcome)',xp:'+25 XP',gate:'False flags deduct 10 XP'},
+  {level:'L2+',action:'Multi-developer comparison completed',xp:'+20 XP (accuracy-scaled)',gate:'Accuracy < 60% gives 0 XP'},
+  {level:'L3+',action:'Stress prediction ≥60 days before event',xp:'+50 XP bonus',gate:'Only counts if made without revisiting data'},
+  {level:'L3+',action:'7-day analysis streak',xp:'+75 XP streak bonus',gate:'Minimum 2 accurate tasks/day to maintain'},
+  {level:'L4+',action:'Market cycle phase correctly labelled',xp:'+30 XP per phase',gate:'Full 4-phase sequence = +50 XP bonus'},
+  {level:'L4+',action:'Incomplete-data scenario solved correctly',xp:'+60 XP',gate:'Must attempt without requesting more data'},
+  {level:'L5+',action:'Portfolio allocation with zero over-concentration',xp:'+80 XP',gate:'Requires 5+ developers in the portfolio'},
+  {level:'L5+',action:'Contrarian call validated by outcome',xp:'+100 XP',gate:'Must override a consensus signal; 3 required for badge'},
+  {level:'L6+',action:'Mentor review — junior prediction improved',xp:'+40 XP',gate:'Junior must achieve ≥85% on the reviewed task'},
+  {level:'L6+',action:'Adversarial scenario — no false signals taken',xp:'+90 XP',gate:'Must complete in under 8 minutes'},
+  {level:'L7',action:'Scenario authored and used by 10+ players',xp:'+150 XP',gate:'Scenario must pass quality validation review'},
+];
+
+const RULES = [
+  {tag:'Curve shape',head:'Front-loaded early levels',body:'L1–L2 gate is 500 XP and achievable in a single session. L6–L7 requires sustained high accuracy across 60–80+ scenarios. Difficulty scales exponentially, not linearly.',color:'chip-blue'},
+  {tag:'Accuracy multiplier',head:'XP scaled by accuracy bracket',body:'85%+ accuracy → full XP. 70–84% → 75% XP. 60–69% → 50% XP. Below 60% → 0 XP. Grinding inaccurate attempts earns nothing.',color:'chip-teal'},
+  {tag:'Anti-grind cap',head:'Daily action caps on repetitive tasks',body:'Basic calculation tasks are capped at 5/day. XP above the cap is dropped. Players must progress to harder task types to continue earning.',color:'chip-coral'},
+  {tag:'False signal penalty',head:'Incorrect stress flags deduct XP',body:'A false positive (flagging a healthy developer as stressed) deducts 10 XP. Prevents spam-flagging as a shortcut. Consistent false flaggers cannot advance past L3.',color:'chip-purple'},
+  {tag:'Streak multiplier',head:'Consistency rewarded, not volume',body:'A 7-day streak with ≥2 accurate tasks/day grants a 75 XP bonus. The streak breaks immediately on a day with zero accurate tasks — no grace days.',color:'chip-amber'},
+  {tag:'Feature gate',head:'Tools unlock on performance, not time',body:'Advanced modes (blind prediction, adversarial packs, incomplete-data) require a minimum accuracy threshold at the current level, not just enough XP to hit the next level.',color:'chip-gray'},
+  {tag:'Regression protection',head:'XP cannot drop below level floor',body:'Deductions cannot push a player below their current level floor. However, feature unlocks within a level can be suspended if accuracy drops below 60% for 5+ consecutive tasks.',color:'chip-teal'},
+  {tag:'No time pressure',head:'Speed is optional, not required',body:'Speed badges exist but speed is never required to earn XP. All core progression is based on accuracy and judgment. Time bonuses are supplemental, never gating.',color:'chip-blue'},
+];
+
+function sw(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('v-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+function chipClass(type) {
+  if (type === 'features') return 'chip-blue';
+  if (type === 'recognition') return 'chip-purple';
+  return 'chip-teal';
+}
+
+function buildLevels() {
+  const rail = document.getElementById('level-rail');
+  LEVELS.forEach((L, i) => {
+    const row = document.createElement('div');
+    row.className = 'lrow';
+    const pct = Math.round((L.pct / 100) * 100);
+    row.innerHTML = `
+      <div class="lbadge" style="background:${L.color}; border-color:${L.bar}40;">
+        <div class="lbadge-num" style="color:${L.text}99;">Level ${L.n}</div>
+        <div class="lbadge-name" style="color:${L.text};">${L.name}</div>
+        <div class="lbadge-title" style="color:${L.text}cc;">${L.title}</div>
+        <div class="lbadge-xp" style="color:${L.text}99;">${L.xp}</div>
+        <div class="xp-bar-wrap">
+          <div class="xp-track"><div class="xp-fill" style="width:${pct}%;background:${L.bar};"></div></div>
+        </div>
+      </div>
+      <div class="lcontent" style="border-color:${L.bar}30;">
+        <div class="ul-label">Features unlocked</div>
+        <div class="unlock-chips">${L.features.map(f=>`<span class="chip chip-blue">${f}</span>`).join('')}</div>
+        <div class="ul-label" style="margin-top:8px;">Recognition</div>
+        <div class="unlock-chips">${L.recognition.map(r=>`<span class="chip chip-purple">${r}</span>`).join('')}</div>
+        <div class="ul-label" style="margin-top:8px;">Tools &amp; data access</div>
+        <div class="unlock-chips">${L.tools.map(t=>`<span class="chip chip-teal">${t}</span>`).join('')}</div>
+        <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;">Pace: ${L.speed}</div>
+      </div>`;
+    if (i > 0) {
+      row.querySelector('.lbadge').style.borderTop = 'none';
+      row.querySelector('.lcontent').style.borderTop = 'none';
+    }
+    rail.appendChild(row);
+  });
+}
+
+function buildUnlocks() {
+  const tbody = document.getElementById('unlock-tbody');
+  UNLOCKS.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="chip chip-gray">${u.level}</span></td><td>${u.action}</td><td style="font-weight:500;color:var(--color-text-success,#3B6D11);">${u.xp}</td><td class="trig">${u.gate}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildRules() {
+  const grid = document.getElementById('rule-grid');
+  RULES.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'rule-card';
+    d.innerHTML = `<div class="rule-tag">${r.tag}</div><div class="rule-head">${r.head}</div><div class="rule-body">${r.body}</div>`;
+    grid.appendChild(d);
+  });
+}
+
+function levelFor(xp) {
+  if (xp <= 500) return 0;
+  if (xp <= 1500) return 1;
+  if (xp <= 3000) return 2;
+  if (xp <= 5000) return 3;
+  if (xp <= 7000) return 4;
+  if (xp <= 9000) return 5;
+  return 6;
+}
+
+function updateSim() {
+  const xp = parseInt(document.getElementById('xp-slider').value);
+  const acc = parseInt(document.getElementById('acc-slider').value);
+  document.getElementById('xp-out').textContent = xp.toLocaleString();
+  document.getElementById('acc-out').textContent = acc + '%';
+  const li = levelFor(xp);
+  const L = LEVELS[li];
+  const floors = [0,500,1500,3000,5000,7000,9000,10000];
+  const floor = floors[li], ceil = floors[li+1] || 10000;
+  const pct = Math.min(100, Math.round(((xp - floor) / (ceil - floor)) * 100));
+  let xpMult = acc >= 85 ? '100%' : acc >= 70 ? '75%' : acc >= 60 ? '50%' : '0%';
+  let accNote = acc >= 85 ? 'Full XP rate' : acc >= 70 ? '75% XP rate' : acc >= 60 ? '50% XP rate — improve accuracy' : 'No XP earned — accuracy too low';
+  let featureNote = acc < 60 ? 'Warning: feature unlocks may be suspended at sustained accuracy below 60%.' : acc >= 85 ? 'All features at this level accessible.' : 'Core features accessible; advanced modes require 85%+.';
+  const res = document.getElementById('sim-result');
+  res.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="sim-level-name">${L.name}</div>
+        <div class="sim-level-title">${L.title} &nbsp;·&nbsp; ${L.xp}</div>
+      </div>
+      <span class="chip ${acc>=85?'chip-teal':acc>=60?'chip-amber':'chip-coral'}">${xpMult} XP</span>
+    </div>
+    <div style="margin:10px 0 4px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px;"><span>Level progress</span><span>${pct}%</span></div>
+      <div class="xp-track"><div class="xp-fill" style="width:${pct}%;background:${L.bar};"></div></div>
+    </div>
+    <div class="sim-xp-info">${accNote}</div>
+    <div class="sim-xp-info" style="margin-top:4px;">${featureNote}</div>
+    <div class="sim-unlocks"><div class="ul-label" style="margin-top:10px;">Current unlocks</div><div class="unlock-chips">${[...L.features,...L.recognition,...L.tools].slice(0,5).map(u=>`<span class="chip chip-blue">${u}</span>`).join('')}</div></div>`;
+}
+
+buildLevels();
+buildUnlocks();
+buildRules();
+updateSim();
+</script>
